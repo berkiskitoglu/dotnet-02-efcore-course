@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="UdemyEFCore.CodeFirst/UdemyEFCore.CodeFirst.csproj" Id="a5e3c5cd-3fb3-4e17-b8a4-93c6b52b0aed" />
+  <Project Path="UdemyEFCore.DatabaseFirst/UdemyEFCore.DatabaseFirst.csproj" />
+  <Project Path="UdemyEFCore.DataBaseFirstByScaffold/UdemyEFCore.DataBaseFirstByScaffold.csproj" />
+</Solution>
