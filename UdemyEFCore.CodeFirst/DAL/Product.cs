@@ -3,24 +3,38 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace UdemyEFCore.CodeFirst.DAL;
 
-
-[Table("ProductTb",Schema="products")]
 public class Product
 {
-    //[Column(Order = 1)]
-    //[Key]
     public int Id { get; set; }
-
-    //[Required]
-    //[Column("ProductName", TypeName = "nvarchar(100)", Order = 2)]
-    //[StringLength(100,MinimumLength = 100)]
-
-    public string? Name { get; set; }
-
-    //[Column("Price2",Order = 3)]
+    public string Name { get; set; }
     public decimal Price { get; set; }
+    public int Kdv { get; set; }
     public int Stock { get; set; }
     public int Barcode { get; set; }
-    public DateTime? CreatedDate { get; set; }
 
+    [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+    public decimal PriceKdv { get; set; }
+
+    #region DatabaseGenerated
+
+    /*
+        Computed : EF Core add ve update işlemlerinde bu alanı sorgulara dahil etmez.
+
+        Identity : EF Core sadece update işlemlerinde bu alanı dahil etmez
+
+        None : Veritabanı tarafından otmatik değer üretmeyi kapatır.
+     */
+
+
+    //[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    //public DateTime CreatedDate { get; set; } = DateTime.Now;
+
+    //[DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+    //public DateTime LastAccessDate { get; set; }
+
+    #endregion
+
+    //public int CategoryId { get; set; }
+    //public Category Category { get; set; }
+    //public ProductFeature ProductFeature { get; set; }
 }

@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Collections;
+using System.Xml.Linq;
 using UdemyEFCore.CodeFirst;
 using UdemyEFCore.CodeFirst.DAL;
 
@@ -6,15 +8,12 @@ Initializer.Build();
 
 await using var context = new AppDbContext();
 
-var product = await context.Products.SingleAsync(x => x.Id == 100);
 
-//var product = context.Products.First();
-//product.Name = "Kalem 1";
-//product.Price = 1000;
-//context.Update(product);
+context.Products.Add(new Product() { Name = "Kalem 1", Price = 100, Stock = 200, Barcode = 123, Kdv=18 });
+context.SaveChanges();
 
 
-//var products = await context.Products.AsNoTracking().ToListAsync();
+
 
 #region DbContextState
 
@@ -55,16 +54,93 @@ var product = await context.Products.SingleAsync(x => x.Id == 100);
 //Console.WriteLine($"Third State: {context.Entry(product).State}");
 
 #endregion
-
-
-//context.Products.Add(new(){ Name = "Kalem 1", Price = 300, Stock = 150 , Barcode = 111});
-//context.Products.Add(new() { Name = "Kalem 1", Price = 300, Stock = 150 , Barcode = 222});
-//context.Products.Add(new() { Name = "Kalem 1", Price = 300, Stock = 150 , Barcode = 333});
-
-
+#region ContextId
 // Birden fazla context nesnesi olduğunda contextId ile biribrinden ayırt edebiliriz.
 // ContextId ile hangi context nesnesi ile işlem yapıldığını anlayabiliriz.
-
 //Console.WriteLine($"Context Id: {context.ContextId}");
+#endregion
+#region One_To_Many_Add_Data
+//var category = context.Categories.First(x => x.Name == "Defterler");
+//var products = new Product() { Name = "Defter1", Price = 100, Stock = 200, Barcode = 123, CategoryId = category.Id };
+//category.Products.Add(new() { Name = "Defter1", Price = 100, Stock = 200, Barcode = 123 });
+//category.Products.Add(new() { Name = "Defter2", Price = 100, Stock = 200, Barcode = 123 });
+//context.Add(category);
+//context.SaveChanges();
+#endregion
+#region One_To_One_Add_Data
+// Product => Parent
+// ProductFeature => Child
 
-context.SaveChanges();
+//var category = context.Categories.First(x => x.Name == "Silgiler");
+//var product = 
+//    new Product
+//    {
+//        Name = "Silgi10",
+//        Price = 200,
+//        Stock = 300,
+//        Barcode = 123,
+//        Category = category,
+//        ProductFeature = new() { Height = 100, Width = 200 }
+//    };
+
+//var productFeature = new ProductFeature() { Height = 100, Width = 200, Product = product };
+//context.ProductFeatures.Add(productFeature);
+
+/*
+
+public Product Product { get; set; } bu bir navigation property'dir.
+DDD(Domain Driven Design) gibi bir senaryomuz varsa bunu kullanmayız.
+Bu bizim child => parent'a data eklememizi engeller. Sadece parent üzerinden data ekleyebiliriz.
+
+Bunu kullanmadığımız durumlarda Lazy Loading , Eager Loading kullanamayız örenek ProductFeaturelar üzerinden productlara ulaşamayız.
+
+ */
+#endregion
+#region Many_To_Many_Add_Data
+//var student = new Student() { Name = "Ahmet", Age = 23 };
+//student.Teachers.AddRange(new List<Teacher>()
+//{ 
+//    new() { Name = "Ahmet Öğretmen"},
+//    new() { Name = "Mehmet Öğretmen"}
+//});
+//context.Add(student);
+
+//var teacher = new Teacher()
+//{
+//    Name = "Hasan Öğretmen",
+//    Students = new List<Student>()
+//    {
+//        new Student(){ Name = "Hasan1",Age=22},
+//        new Student(){ Name = "Hasan2",Age=22}
+//    }
+//};
+//context.Add(teacher);
+
+//var teacher = context.Teachers.First(x => x.Name == "Hasan Öğretmen");
+
+//teacher.Students.AddRange(new List<Student> 
+//{ 
+//    new() { Name = "Hasan100", Age = 20 }, 
+//    new() { Name = "Hasan200", Age = 30 }
+//});
+#endregion
+#region DeleteBehaviours
+//var category = context.Categories.First();
+//context.Remove(category);
+//context.SaveChanges();
+//Console.WriteLine("İşlem Biti");
+
+//var category = new Category()
+//{
+//    Name = "Kalemler",
+//    Products = new List<Product>()
+//    {
+//         new(){ Name = "Kalem 1", Price = 100, Barcode = 123},
+//         new(){ Name = "Kalem 2", Price = 200, Barcode = 231},
+//         new(){ Name = "Kalem 3", Price = 300, Barcode = 311}
+//    }
+//};
+//context.Add(category);
+//context.SaveChanges();
+//Console.WriteLine("Kaydedildi");
+#endregion
