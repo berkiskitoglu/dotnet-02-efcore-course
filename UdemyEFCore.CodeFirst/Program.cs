@@ -9,12 +9,6 @@ Initializer.Build();
 await using var context = new AppDbContext();
 
 
-context.Products.Add(new Product() { Name = "Kalem 1", Price = 100, Stock = 200, Barcode = 123, Kdv=18 });
-context.SaveChanges();
-
-
-
-
 #region DbContextState
 
 //products.ForEach(p =>
@@ -143,4 +137,76 @@ Bunu kullanmadığımız durumlarda Lazy Loading , Eager Loading kullanamayız �
 //context.Add(category);
 //context.SaveChanges();
 //Console.WriteLine("Kaydedildi");
+#endregion
+#region EagerLoading
+//var category = new Category() { Name = "Kalemler" };
+//category.Products.Add(
+//    new() { 
+//        Name = "Kalem 1", 
+//        Price = 100, 
+//        Stock = 100, 
+//        Barcode = 123, 
+//        ProductFeature=new() { Color = "Red", Height = 100, Width = 200 } 
+//    });
+
+//category.Products.Add(
+//    new()
+//    {
+//        Name = "Kalem 2",
+//        Price = 100,
+//        Stock = 100,
+//        Barcode = 123,
+//        ProductFeature = new() { Color = "Blue", Height = 100, Width = 200 }
+//    });
+
+//await context.AddAsync(category);
+//await context.SaveChangesAsync();
+
+//var categoryWithProducts = context.Categories.Include(x=>x.Products).ThenInclude(x=>x.ProductFeature).First();
+
+//categoryWithProducts.Products.ForEach(product =>
+//{
+//    Console.WriteLine($"{categoryWithProducts.Name} {product.Name} {product.ProductFeature.Width}");
+//});
+#endregion
+#region ExplicitLoading
+
+/*
+    Explicit Loading şimdi ihtiyacımız olmayan ama ileride ihtiyacımız olabilecek verileri yüklemek için kullanılır.
+
+    Örnek :
+
+            var category =  context.Categories.First()
+            //
+            //
+            //
+            if(true)
+                {
+                    ***---  var Products = context.Products.Where(x=>x.CategoryId == category.Id) ----*** YAPMA ***
+
+                    context.Entry(category).Collection(x=>x.Products).Load();
+
+                    category.Products.ForEach(x=>
+                                   Console.WriteLine(x.Name)
+                            )
+                    }
+
+
+
+      ** Collection => 1-n n-1 ilişkilerde kullanılır.
+      ** References => 1-1 ilişkilerde kullanılır.
+ */
+
+#endregion
+#region LazyLoading
+/*
+
+    Lazy loading'te 2 sorgu atılır bunu debug modda göremiyoruz sanki tek sorguda gelmiş gibi gözükür.
+    Foreach döngülerinde diakkat etmek lazım ilgili navigation ppropertyden erişim sağlarken her seferinde veri tabanına sorgu atar
+    bu yüzden performans açısından olumsuz etkiler. (N + 1) problemine sebep olur.
+ */
+var category = await context.Categories.FirstAsync();
+Console.WriteLine("Kategori Çekildi");
+var products = category.Products;
+Console.WriteLine("İşlem Bitti");
 #endregion
